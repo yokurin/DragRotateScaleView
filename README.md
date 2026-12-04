@@ -96,21 +96,19 @@ Setting `view.transform` directly does not update it.
 
 ## Tests
 
-Open `Package.swift` in Xcode, select the `DragRotateScaleView` scheme and an iOS
-simulator, then run **Product > Test**. The same regression tests are also included
-in the example project's existing shared scheme.
+Open `Package.swift` in Xcode, select the package's test scheme and an iOS simulator,
+then run **Product > Test**. Depending on Xcode's generated schemes, it is named
+`DragRotateScaleView-Package` or `DragRotateScaleView`. The same regression tests
+are also included in the example project's existing shared scheme.
 
 From the repository root, with Xcode 16.4 and the iOS 18.5 runtime installed:
 
 ```sh
-xcodebuild test \
-  -scheme DragRotateScaleView \
-  -destination 'platform=iOS Simulator,name=iPhone 16,OS=18.5' \
-  CODE_SIGNING_ALLOWED=NO \
-  IPHONEOS_DEPLOYMENT_TARGET=12.0
+bash Scripts/test-package.sh
 ```
 
-Choose a destination installed on your machine if it differs from the example.
+The script prints Xcode's available schemes and selects the package test scheme.
+Set `DRAGROTATESCALEVIEW_TEST_DESTINATION` to choose another installed simulator.
 The tests cover simultaneous-recognition boundaries, drag distance after scaling
 and rotation, incremental transforms, delegate callback order, and weak ownership.
 UIKit requires an iOS SDK; `swift test` on Linux or against the macOS SDK cannot run
