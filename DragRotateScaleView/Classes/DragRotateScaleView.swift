@@ -11,7 +11,11 @@ public class DragRotateScaleView: UIView {
 
     public weak var delegate: DragRotateScaleViewDelegate?
 
+    /// The cumulative rotation, in radians, applied by this view's rotation gesture
+    /// and `rotated(by:)`. Assigning `transform` directly does not update this value.
     public private(set) var rotation: CGFloat = 0
+
+    private var manipulationGestureRecognizers: [UIGestureRecognizer] = []
 
     public override init(frame: CGRect) {
         super.init(frame: frame)
@@ -35,6 +39,12 @@ public class DragRotateScaleView: UIView {
         let doubleTapGestureRecognizer = UITapGestureRecognizer(target: self, action: #selector(doubleTapGesture(_:)))
         doubleTapGestureRecognizer.numberOfTapsRequired = 2
         let longPressGestureRecognizer = UILongPressGestureRecognizer(target: self, action: #selector(longPressGesture(_:)))
+
+        manipulationGestureRecognizers = [panGestureRecognizer, pinchGestureRecognizer, rotateGestureRecognizer]
+        for recognizer in manipulationGestureRecognizers {
+            recognizer.delegate = self
+        }
+
         addGestureRecognizer(panGestureRecognizer)
         addGestureRecognizer(pinchGestureRecognizer)
         addGestureRecognizer(rotateGestureRecognizer)
@@ -82,10 +92,19 @@ public class DragRotateScaleView: UIView {
         superview?.bringSubviewToFront(self)
     }
 
-    public func rotated(by deg: CGFloat) {
-        transform = transform.rotated(by: deg)
-        rotation += deg
+    /// Adds a rotation in radians while preserving the current scale and translation.
+    public func rotated(by radians: CGFloat) {
+        transform = transform.rotated(by: radians)
+        rotation += radians
     }
 }
 
-
+extension DragRotateScaleView: UIGestureRecognizerDelegate {
+    public func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                                  shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        // Only combine this view's built-in manipulation gestures. Do not opt
+        // custom gestures, taps, long presses, or a parent scroll view into this policy.
+        return manipulationGestureRecognizers.contains { $0 === gestureRecognizer }
+            && manipulationGestureRecognizers.contains { $0 === otherGestureRecognizer }
+    }
+}

@@ -16,6 +16,9 @@ xcuserdata/
 profile
 *.moved-aside
 DerivedData
+TestResults/
+.build/
+.swiftpm/
 *.hmap
 *.ipa
 
