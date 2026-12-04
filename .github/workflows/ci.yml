@@ -16,7 +16,7 @@ concurrency:
 jobs:
   tests:
     runs-on: macos-15
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
     steps:
@@ -27,5 +27,7 @@ jobs:
         run: xcodebuild -version
       - name: Validate package manifest
         run: swift package dump-package > /dev/null
+      - name: Prepare iOS simulator
+        run: bash Scripts/prepare-ios-simulator.sh
       - name: Run iOS simulator tests
         run: bash Scripts/test-package.sh

@@ -31,10 +31,19 @@ else:
 PY
 )"
 
+if [[ -n "${DRAGROTATESCALEVIEW_TEST_DESTINATION:-}" ]]; then
+  task_destination="$DRAGROTATESCALEVIEW_TEST_DESTINATION"
+elif [[ -n "${IOS_SIMULATOR_UDID:-}" ]]; then
+  task_destination="platform=iOS Simulator,id=$IOS_SIMULATOR_UDID"
+else
+  task_destination='platform=iOS Simulator,name=iPhone 16,OS=18.5'
+fi
+
 xcodebuild test \
   -workspace . \
   -scheme "$task_scheme" \
-  -destination "${DRAGROTATESCALEVIEW_TEST_DESTINATION:-platform=iOS Simulator,name=iPhone 16,OS=18.5}" \
+  -destination "$task_destination" \
+  -parallel-testing-enabled NO \
   -enableCodeCoverage YES \
   CODE_SIGNING_ALLOWED=NO \
   IPHONEOS_DEPLOYMENT_TARGET=12.0

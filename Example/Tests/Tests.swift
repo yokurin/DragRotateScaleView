@@ -36,14 +36,20 @@ final class DragRotateScaleViewTests: XCTestCase {
         }
     }
 
-    func testPanUsesTheSameScreenDistanceAfterScalingAndRotation() throws {
+    func testPanUsesTheSameScreenDistanceAfterScalingAndRotation() {
         let container = UIView(frame: CGRect(x: 0, y: 0, width: 400, height: 400))
         let view = DragRotateScaleView(frame: CGRect(x: 100, y: 100, width: 100, height: 100))
         container.addSubview(view)
         view.transform = CGAffineTransform(rotationAngle: .pi / 3).scaledBy(x: 2, y: 2)
         let before = view.transform
-        let pan = try XCTUnwrap(view.gestureRecognizers?.compactMap { $0 as? UIPanGestureRecognizer }.first)
+        // UIKit ignores synthetic translation on an idle recognizer without real
+        // touches. Supply the input delta through an override while retaining
+        // UIKit's view-coordinate conversion and the production pan handler.
+        let pan = TranslationPanGestureRecognizer()
+        pan.referenceView = container
+        view.addGestureRecognizer(pan)
         pan.setTranslation(CGPoint(x: 30, y: -20), in: container)
+        XCTAssertEqual(pan.translation(in: container), CGPoint(x: 30, y: -20))
 
         view.panGesture(pan)
 
@@ -123,6 +129,25 @@ final class DragRotateScaleViewTests: XCTestCase {
         XCTAssertEqual(actual.d, expected.d, accuracy: 0.0001, file: file, line: line)
         XCTAssertEqual(actual.tx, expected.tx, accuracy: 0.0001, file: file, line: line)
         XCTAssertEqual(actual.ty, expected.ty, accuracy: 0.0001, file: file, line: line)
+    }
+}
+
+private final class TranslationPanGestureRecognizer: UIPanGestureRecognizer {
+    weak var referenceView: UIView?
+    private var referenceTranslation = CGPoint.zero
+
+    override func translation(in view: UIView?) -> CGPoint {
+        guard let referenceView = referenceView else { return .zero }
+        let origin = referenceView.convert(CGPoint.zero, to: view)
+        let translated = referenceView.convert(referenceTranslation, to: view)
+        return CGPoint(x: translated.x - origin.x, y: translated.y - origin.y)
+    }
+
+    override func setTranslation(_ translation: CGPoint, in view: UIView?) {
+        guard let referenceView = referenceView else { return }
+        let origin = referenceView.convert(CGPoint.zero, from: view)
+        let translated = referenceView.convert(translation, from: view)
+        referenceTranslation = CGPoint(x: translated.x - origin.x, y: translated.y - origin.y)
     }
 }
 

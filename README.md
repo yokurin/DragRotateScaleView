@@ -42,7 +42,8 @@ protocol DragRotateScaleViewDelegate: AnyObject {
 
 The library's deployment target remains iOS 8.0. CI builds and tests with Xcode 16.4
 on an iOS 18.5 simulator, using that toolchain's supported iOS 12.0 deployment
-target. Historical Xcode and iOS versions are not covered by CI.
+target. CI selects or creates a compatible simulator and installs its runtime if
+the runner is missing it. Historical Xcode and iOS versions are not covered by CI.
 
 ## Installation
 
