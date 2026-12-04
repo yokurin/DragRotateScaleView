@@ -7,7 +7,7 @@
 
 import UIKit
 
-public protocol DragRotateScaleViewDelegate: class {
+public protocol DragRotateScaleViewDelegate: AnyObject {
     func willPanGesture(_ sender: UIPanGestureRecognizer, view: DragRotateScaleView)
     func didPanGesture(_ sender: UIPanGestureRecognizer, view: DragRotateScaleView)
 
